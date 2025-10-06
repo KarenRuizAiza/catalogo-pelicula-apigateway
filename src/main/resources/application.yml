@@ -1,0 +1,43 @@
+# Puerto en el que se ejecuta el API Gateway
+server:
+  port: 9500
+  # Si quieres habilitar HTTPS, agrega aquí la configuración SSL
+
+logging:
+  level:
+    root: INFO  # Nivel de log global
+    org.springframework.web: INFO  # Nivel de log para Spring Web
+    org.springframework.cloud.gateway: INFO  # Nivel de log para Spring Cloud Gateway
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"  # Formato de salida en consola
+
+spring:
+  application.name: api-gateway  # Nombre de la aplicación
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':  # Configuración CORS para todos los endpoints
+                allowedOrigins: "http://localhost:5173"  # Origen permitido para solicitudes CORS
+                allowedMethods: "*"  # Métodos HTTP permitidos
+                allowedHeaders: "*"  # Cabeceras permitidas
+          routes:
+            - id: catalogo  # Identificador de la ruta
+              uri: http://localhost:8080  # Destino al que se redirige la petición
+              predicates:
+                - Path=/api/catalogo/**  # Predicado: aplica a rutas que comiencen con /api/
+              filters:
+                - StripPrefix=2  # Filtro: elimina el primer segmento del path
+            - id: notificaciones  # Identificador de la ruta
+              uri: http://localhost:8081  # Destino al que se redirige la petición
+              predicates:
+                - Path=/api/notificaciones/**  # Predicado: aplica a rutas que comiencen con /api/
+              filters:
+                - StripPrefix=2  # Filtro: elimina el primer segmento del path
+
+# Deshabilita Eureka por defecto
+eureka:
+  client:
+    enabled: false  # No registrar en Eureka
